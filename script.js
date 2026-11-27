@@ -169,7 +169,7 @@
       },
       {
         label: "06 / now",
-        body: "Eight builds shipped and open source: a Socratic tutor, a realtime chess room, a weather dashboard, a spaced-repetition study app, a travel journal with private accounts, a small arcade game, a hand-drawn indie game site and a fully offline PDF toolkit.",
+        body: "Eight builds shipped and open source: a Socratic tutor, a realtime chess room, a weather dashboard, a spaced-repetition study app, a travel journal with private accounts, a small arcade game, a hand-drawn indie game site and a fully offline file-to-PDF toolkit.",
         chips: ["EdTech", "Realtime", "Weather", "Arcade", "Indie"],
         link: { href: "#projects", text: "See the eight builds" }
       }

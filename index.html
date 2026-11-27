@@ -115,7 +115,7 @@
       <h2 id="projects-title" class="section-title reveal">Projects that <span class="hl hl--yellow">ship</span></h2>
       <p class="section-sub reveal">Eight builds I'm proud of: a tutor that will not hand you the answer, five full-stack apps
         with accounts, live data, realtime play and a private travel journal, plus two little games and
-        an offline PDF toolkit.</p>
+        an offline file&nbsp;&rarr;&nbsp;PDF toolkit.</p>
     </header>
 
     <div class="project-meta reveal" aria-label="Projects at a glance">
@@ -385,23 +385,23 @@
           <div class="viz-bubble" aria-hidden="true">0 uploads &middot; 0 traces</div>
         </div>
         <div class="project-body">
-          <p class="project-kicker">Offline PDF toolkit</p>
-          <h3>VaultPDF Studio &mdash; a PDF suite that never leaves your machine</h3>
+          <p class="project-kicker">Client-side PDF toolkit</p>
+          <h3>Flipfile &mdash; any file to PDF, and PDFs back out</h3>
           <p>
-            A zero-upload alternative to cloud PDF sites: eight tools, one local FastAPI server and a
-            light neo-brutalist interface, with every temporary file wiped the moment a download finishes.
+            A converter that never uploads: images, text, Markdown, CSV and SVG become PDFs inside the
+            browser tab, and PDFs come back out as images or text &mdash; no server, no accounts.
           </p>
           <ul class="ticks">
-            <li>Eight tools in one app: merge, split, compress-to-target-KB, true redact, PDF&nbsp;&harr;&nbsp;Word, PDF&nbsp;&harr;&nbsp;Images, protect/unlock and rotate/watermark.</li>
-            <li>Redaction that actually purges: PyMuPDF redaction annotations applied with <code>PDF_REDACT_IMAGE_REMOVE</code>, so the text and image pixels underneath are gone &mdash; not just covered.</li>
-            <li>Isolated per-request temp workspaces cleaned by FastAPI <code>BackgroundTasks</code> after each download, plus a canvas redactor that draws and applies boxes page by page.</li>
+            <li>Images, text, Markdown, CSV, JSON, HTML and source code go in; A4 paginated PDFs with real selectable text come out.</li>
+            <li>PDFs come back as one PNG or JPG per page at 1&times;&ndash;3&times;, or a single <code>.txt</code> of the text layer, with a batch queue and a one-click zip.</li>
+            <li>Bundled Noto faces keep Latin, Greek, Cyrillic and CJK text intact &mdash; the CJK face loads only when a document needs it, and every embedded font is subset.</li>
           </ul>
           <div class="project-links">
-            <a class="is-primary" href="https://stanford-cam-tap-joining.trycloudflare.com" target="_blank" rel="noopener">Try it live <span aria-hidden="true">&#8599;</span></a>
-            <a href="https://github.com/soumildeopuria123/vaultpdf-studio" target="_blank" rel="noopener">GitHub repo <span aria-hidden="true">&#8599;</span></a>
+            <a class="is-primary" href="https://soumildeopuria123.github.io/flipfile/" target="_blank" rel="noopener">Open the app <span aria-hidden="true">&#8599;</span></a>
+            <a href="https://github.com/soumildeopuria123/flipfile" target="_blank" rel="noopener">GitHub repo <span aria-hidden="true">&#8599;</span></a>
           </div>
           <div class="tags">
-            <span>Python</span><span>FastAPI</span><span>PyMuPDF</span><span>Pillow</span><span>pdf2docx</span><span>Canvas</span><span>Neo-Brutalism</span>
+            <span>TypeScript</span><span>React</span><span>Vite</span><span>pdf-lib</span><span>pdf.js</span><span>Canvas</span><span>Client-side</span>
           </div>
         </div>
       </article>
