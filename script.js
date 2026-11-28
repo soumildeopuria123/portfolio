@@ -58,7 +58,7 @@
   }
 
   /* ---- active nav link ---- */
-  var sections = ["projects", "certifications", "know-me", "connect"]
+  var sections = ["projects", "certifications", "know-me", "connect", "games"]
     .map(function (id) { return document.getElementById(id); })
     .filter(Boolean);
 
@@ -284,6 +284,161 @@
       chip.addEventListener("blur", reset);
       /* touch: the first tap focuses instead of hovering, so mirror it */
       chip.addEventListener("touchstart", function () { show(chip); }, { passive: true });
+    });
+  })();
+
+  /* ---- smooth inertial scrolling ---------------------------------------
+     The reference site never steps the page a wheel-click at a time: input
+     moves a target position and every frame the page eases toward it, so long
+     pages glide. Wheel, keyboard and in-page anchor jumps all go through that
+     same easing. Native touch scrolling, zooming, scrollbar drags, find-in-page
+     and the reduced-motion preference are left exactly as they were. */
+  (function initSmoothScroll() {
+    if (!window.matchMedia || !window.requestAnimationFrame) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    /* Touch devices already have momentum; leave their native scrolling alone. */
+    if (window.matchMedia("(hover: none) and (pointer: coarse)").matches) return;
+
+    var EASE = 0.14;        /* share of the remaining distance covered per 60fps frame */
+    var WHEEL_LINE = 16;    /* px per line for line-mode wheel deltas */
+    var KEY_STEP = 96;      /* px per arrow-key press */
+
+    var target = window.scrollY;
+    var current = target;
+    var running = false;
+    var framed = false;
+    var lastTime = 0;
+
+    /* Let the stylesheet keep smooth anchors off while script eases the page. */
+    root.classList.add("is-smooth-scrolling");
+
+    function maxScroll() {
+      return Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    }
+
+    function clamp(value) {
+      return Math.min(Math.max(value, 0), maxScroll());
+    }
+
+    function paint() {
+      window.scrollTo(0, current);
+    }
+
+    function tick(time) {
+      framed = true;
+      var dt = lastTime ? Math.min(time - lastTime, 120) : 16.7;
+      lastTime = time;
+
+      /* Something else moved the page (scrollbar drag, find-in-page, a jump we
+         did not handle): take its word rather than fight it. */
+      if (Math.abs(window.scrollY - current) > 6) {
+        target = current = window.scrollY;
+        running = false;
+        lastTime = 0;
+        return;
+      }
+
+      target = clamp(target);
+      current += (target - current) * (1 - Math.pow(1 - EASE, dt / 16.7));
+
+      if (Math.abs(target - current) < 0.4) {
+        current = target;
+        paint();
+        running = false;
+        lastTime = 0;
+        return;
+      }
+
+      paint();
+      window.requestAnimationFrame(tick);
+    }
+
+    function run() {
+      if (running) return;
+      running = true;
+      framed = false;
+      lastTime = 0;
+      window.requestAnimationFrame(tick);
+      /* If frames are being throttled (occluded window, hidden tab) the easing
+         would never advance, so settle on the target instead of freezing. */
+      window.setTimeout(function () {
+        if (!running || framed) return;
+        current = target;
+        paint();
+        running = false;
+      }, 160);
+    }
+
+    function goTo(top, immediate) {
+      if (immediate) {
+        target = current = clamp(top);
+        paint();
+        return;
+      }
+      if (!running) current = window.scrollY;
+      target = clamp(top);
+      run();
+    }
+
+    function nudge(delta) {
+      if (!running) target = current = window.scrollY;
+      target = clamp(target + delta);
+      run();
+    }
+
+    function gameRunning() {
+      return !!document.querySelector(".game-card .game-overlay.is-hidden");
+    }
+
+    window.addEventListener("wheel", function (e) {
+      if (e.ctrlKey || e.metaKey) return;          /* pinch / browser zoom */
+      if (!e.cancelable) return;
+      var unit = e.deltaMode === 1 ? WHEEL_LINE : e.deltaMode === 2 ? window.innerHeight : 1;
+      var delta = e.deltaY * unit;
+      if (!delta) return;                          /* sideways-only trackpad swipe */
+      e.preventDefault();
+      nudge(delta);
+    }, { passive: false });
+
+    window.addEventListener("keydown", function (e) {
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if (e.target && e.target.closest &&
+          e.target.closest('input, textarea, select, button, a, [contenteditable], [role="textbox"]')) return;
+      if (gameRunning()) return;                   /* a live arcade game owns the arrows */
+
+      var page = Math.round(window.innerHeight * 0.9);
+      var delta;
+      if (e.key === "ArrowDown") delta = KEY_STEP;
+      else if (e.key === "ArrowUp") delta = -KEY_STEP;
+      else if (e.key === "PageDown") delta = page;
+      else if (e.key === "PageUp") delta = -page;
+      else if (e.key === " " || e.key === "Spacebar") delta = page;
+      else if (e.key !== "Home" && e.key !== "End") return;
+
+      e.preventDefault();
+      if (e.key === "Home") goTo(0);
+      else if (e.key === "End") goTo(maxScroll());
+      else nudge(delta);
+    });
+
+    document.addEventListener("click", function (e) {
+      var link = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+      if (!link) return;
+      if (link.classList.contains("skip-link")) return;   /* keyboard users want the instant jump */
+      var hash = link.getAttribute("href");
+      if (!hash || hash.length < 2) return;
+      var dest;
+      try { dest = document.querySelector(hash); } catch (err) { return; }
+      if (!dest) return;
+
+      e.preventDefault();
+      var top = 0;
+      if (dest !== document.body) {
+        var margin = parseFloat(window.getComputedStyle(dest).scrollMarginTop) || 0;
+        top = dest.getBoundingClientRect().top + window.scrollY - margin;
+      }
+      goTo(top);
+      if (window.history && window.history.pushState) window.history.pushState(null, "", hash);
     });
   })();
 

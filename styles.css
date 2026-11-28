@@ -40,17 +40,24 @@ html[data-theme="dark"] {
 *::after { box-sizing: border-box; }
 
 html {
+  /* Every type size in this file is in rem, so this scales the text by 10%
+     and leaves the px-based layout, spacing and breakpoints untouched. */
+  font-size: 110%;
   scroll-behavior: smooth;
   background-color: var(--paper);
   transition: background-color 0.3s ease;
 }
+
+/* Inertial scrolling: script.js eases the page itself each frame, so the
+   stylesheet must not animate those frame-by-frame scrollTo calls too. */
+html.is-smooth-scrolling { scroll-behavior: auto; }
 
 body {
   margin: 0;
   background: transparent;
   color: var(--ink);
   font-family: var(--font-body);
-  font-size: 17px;
+  font-size: 18.7px;
   line-height: 1.6;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
@@ -277,7 +284,7 @@ main { display: block; }
 
 .hero-title {
   font-family: var(--font-display);
-  font-size: clamp(2rem, 4.3vw, 3.9rem);
+  font-size: clamp(2rem, 4.73vw, 3.9rem);
   line-height: 1.06;
   letter-spacing: -0.02em;
   margin: 0 0 26px;
@@ -414,7 +421,7 @@ main { display: block; }
   width: max-content;
   animation: slide 34s linear infinite;
   font-family: var(--font-display);
-  font-size: clamp(1.05rem, 2vw, 1.5rem);
+  font-size: clamp(1.05rem, 2.2vw, 1.5rem);
   letter-spacing: 0.03em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -457,7 +464,7 @@ main { display: block; }
 
 .section-title {
   font-family: var(--font-display);
-  font-size: clamp(1.9rem, 4.6vw, 3.2rem);
+  font-size: clamp(1.9rem, 5.06vw, 3.2rem);
   line-height: 1.1;
   letter-spacing: -0.015em;
   margin: 0 0 16px;
@@ -1018,7 +1025,7 @@ main { display: block; }
 }
 .cert-text h3 {
   margin: 0 0 5px;
-  font-size: clamp(1.02rem, 1.15vw, 1.14rem);
+  font-size: clamp(1.02rem, 1.27vw, 1.14rem);
   font-weight: 700;
   line-height: 1.4;
   color: var(--ink);
@@ -1510,7 +1517,7 @@ main { display: block; }
   margin: 0 0 16px;
   max-width: 20ch;
   font-family: var(--font-display);
-  font-size: clamp(1.9rem, 4.4vw, 3rem);
+  font-size: clamp(1.9rem, 4.84vw, 3rem);
   line-height: 1.1;
   letter-spacing: -0.015em;
   color: #fff;
@@ -1626,7 +1633,7 @@ main { display: block; }
 }
 
 @media (max-width: 620px) {
-  body { font-size: 16px; }
+  body { font-size: 17.6px; }
   .nav-shell { padding: 12px 12px 0; }
   .nav { padding: 8px 9px 8px 12px; border-width: 2.5px; }
   .brand-ring { width: 38px; height: 38px; border-width: 3px; }
