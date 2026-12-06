@@ -20,4 +20,4 @@ Source for my personal portfolio site: AI/ML engineer, selected projects, certif
 
 ## Assets
 
-The portrait, resume PDF and 21 certificate PDFs live in `assets/` and are served from the live site. They are binary files published separately from this repo, so a deployment made from this repo alone needs that `assets/` folder added.
+The portrait, resume PDF and 19 certificate PDFs live in `assets/` in this repo, alongside the HTML, CSS and JS. They are copied into the published build on every deploy, so the live site serves them from `/assets/` and no separate upload is needed.
