@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Local Sky — a weather app that keeps working when the network doesn't · Soumil Deopuria</title>
+<meta name="description" content="A live weather dashboard with saved cities, accounts and an offline fallback that labels itself instead of pretending." />
+<meta name="theme-color" content="#ffc83d" />
+<meta property="og:type" content="article" />
+<meta property="og:title" content="Local Sky — a weather app that keeps working when the network doesn't · Soumil Deopuria" />
+<meta property="og:description" content="A live weather dashboard with saved cities, accounts and an offline fallback that labels itself instead of pretending." />
+<link rel="icon" href="../assets/avatar-icon.png" type="image/png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../styles.css" />
+<script>
+  (function () {
+    document.documentElement.classList.add("js");
+    try {
+      var stored = localStorage.getItem("sd-theme");
+      document.documentElement.dataset.theme = stored || "light";
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+<a class="skip-link" href="#cs-main">Skip to content</a>
+<header class="cs-topbar">
+  <a class="cs-back" href="../index.html#projects"><span aria-hidden="true">←</span> All projects</a>
+  <span class="cs-crumb">Local Sky — a weather app that keeps working when the network doesn't</span>
+  <button class="cs-theme" id="csTheme" type="button" aria-label="Switch between light and dark mode" aria-pressed="false">◐</button>
+</header>
+
+<main class="cs" id="cs-main">
+  <p class="cs-kicker">Case study 03 — Live weather dashboard</p>
+  <h1>Local Sky — honest data, even when there is none</h1>
+  <p class="cs-lede">Local Sky shows real conditions for the cities you save, with a five-day forecast, a world map and day/night themes. It also runs in two places — a dependency-free Node server and a Cloudflare Worker on D1 — and it never shows you a blank card when a provider fails.</p>
+
+  <dl class="cs-meta">
+      <div><dt>Role</dt><dd>Solo — backend, Worker port, frontend, tests</dd></div>
+      <div><dt>Stack</dt><dd>Vanilla JS · Node http · Cloudflare Workers + D1 · Open-Meteo</dd></div>
+      <div><dt>Status</dt><dd>Live + open source</dd></div>
+      <div><dt>Scope</dt><dd>2 runtimes, 1 feature set, 0 npm dependencies locally</dd></div>
+  </dl>
+
+  <div class="cs-actions">
+      <a class="cs-cta" href="https://site-3562ca775bdc45628169d6856046bfa4.freebuff.page/signin" target="_blank" rel="noopener">Open Local Sky <span aria-hidden="true">↗</span></a>
+      <a class="cs-link" href="https://github.com/soumildeopuria123/local-sky-weather-dashboard" target="_blank" rel="noopener">local-sky-weather-dashboard <span aria-hidden="true">↗</span></a>
+  </div>
+
+  <div class="cs-body">
+    <section>
+      <h2>The problem</h2>
+      <p>Weather dashboards are usually a thin wrapper around one API: pretty when it answers, empty when it does not. Two more problems hide behind that. First, "Portland" is four different cities, so a saved place needs coordinates, region and timezone, not a string. Second, once accounts exist, one account must never see or touch another's cities.</p>
+      <p>I also wanted the app to be deployable without a server process, which means the same feature set has to run on two very different runtimes.</p>
+    </section>
+
+    <section>
+      <h2>One feature set, two backends</h2>
+      <p>Locally, Local Sky is a Node <code>http</code> server with no dependencies at all: JSON files, atomic writes (temp file plus rename, serialised), <code>scrypt</code> password hashing, sessions stored as SHA-256 token hashes. Hosted, the same routes run in a Cloudflare Worker with D1 tables and PBKDF2-SHA256, because that is what the platform gives you cheaply.</p>
+      <p>Keeping two implementations honest is the real cost of that choice. The behaviour contract lives in the tests, and the routes, error codes and JSON shapes are identical, so the frontend cannot tell which one it is talking to. That is the only reason two backends is a defensible design here rather than duplication for its own sake.</p>
+    </section>
+
+    <section>
+      <h2>The fallback is labelled, not disguised</h2>
+      <p>Live data comes from Open-Meteo — current conditions, hourly UV, visibility and precipitation, a six-day daily forecast — with no API key. WMO codes are normalised onto the app's own condition model, values are stored canonically in metric, and readings are cached with a ten-minute TTL to stay well inside the free tier.</p>
+      <p>When geocoding or the forecast fails, the request is logged with a <code>fallbackReason</code> and a deterministic local engine produces a sample: latitude, elevation and maritime influence, plus season, time of day, seeded randomness and solar geometry. Every affected card says <strong>offline sample</strong> and keeps the full detail set. The temptation was to show sample numbers unlabelled and let the dashboard look busy; the whole point of a weather app is that you can trust the number.</p>
+    </section>
+
+    <section>
+      <h2>Details that decide whether it feels real</h2>
+      <ul class="ticks">
+        <li>Search is a live geocode list with region and country, so two Springfields stay apart; the chosen coordinates are what gets saved.</li>
+        <li>Each card prints the region in English, then in the place's own language where the country has one.</li>
+        <li>Activity scores for running, cycling, photography and stargazing each name the main thing holding them back, rather than showing an unexplained number.</li>
+        <li>Units switch together — temperature, wind, gusts, pressure, visibility, rainfall — and the saved preference is per account.</li>
+        <li>Sign-in has show/hide passwords, a strength meter and a Caps Lock warning, because that is where new accounts are won or lost.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>How it is verified</h2>
+      <p>Four test files, no network needed. Provider tests run against a fake <code>fetch</code>, including parked failure cases and the sample fallback when the network is blocked. The generator is tested for determinism, southern-hemisphere seasons, polar night, nighttime UV and unit conversion. The API test drives the real server on a temporary data file and covers duplicate cities, same-name-different-region places, default switching, refresh revisions, invalid JSON and static-file traversal. The auth test covers validation, duplicate emails, cookie behaviour, signed-out 401s, per-account isolation and the handoff of a pre-account dashboard to the first sign-up.</p>
+      <p>The documented limits are not hidden: no email verification, password reset or login rate limiting, so it belongs behind a throttling proxy; five-day forecast, no alerts or history charts; and the offline engine produces plausible weather, not a prediction.</p>
+    </section>
+
+    <section>
+      <h2>Where to look in the code</h2>
+      <ul class="cs-files">
+        <li><code>src/weather/generator.js</code> — the deterministic offline engine.</li>
+        <li><code>src/weather/live.js</code> — geocoding, forecast fetch and WMO mapping.</li>
+        <li><code>src/weather/service.js</code> — live fetch, fallback, caching, revisions.</li>
+        <li><code>worker/index.js</code> + <code>worker/auth.js</code> — the hosted port on D1.</li>
+        <li><code>public/advice.js</code> — the daily brief and activity scores, pure and offline.</li>
+      </ul>
+    </section>
+  </div>
+
+  <div class="cs-tags">
+    <span>JavaScript</span><span>Node.js</span><span>Cloudflare Workers</span><span>D1</span><span>Open-Meteo</span><span>Leaflet</span><span>node:test</span>
+  </div>
+</main>
+
+<footer class="cs-foot">
+  <p>Written by Soumil Deopuria — every claim here is checkable in the repository.</p>
+  <nav aria-label="Case study links">
+    <a href="../index.html#projects">All projects</a>
+    <a href="https://tinyurl.com/soumildev">Portfolio</a>
+    <a href="https://github.com/soumildeopuria123">GitHub</a>
+    <a href="mailto:soumil.deopuria@gmail.com">Email</a>
+  </nav>
+</footer>
+<script>
+  (function () {
+    var b = document.getElementById("csTheme");
+    var root = document.documentElement;
+    function sync() { b.setAttribute("aria-pressed", root.dataset.theme === "dark" ? "true" : "false"); }
+    b.addEventListener("click", function () {
+      var next = root.dataset.theme === "dark" ? "light" : "dark";
+      root.dataset.theme = next;
+      try { localStorage.setItem("sd-theme", next); } catch (e) {}
+      sync();
+    });
+    sync();
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Flipfile — converting files without uploading them · Soumil Deopuria</title>
+<meta name="description" content="A browser-side converter: images, text, Markdown, CSV and PDFs become PDF, PNG, JPG, WEBP, TXT and DOCX with embedded, subset fonts and no server." />
+<meta name="theme-color" content="#ffc83d" />
+<meta property="og:type" content="article" />
+<meta property="og:title" content="Flipfile — converting files without uploading them · Soumil Deopuria" />
+<meta property="og:description" content="A browser-side converter: images, text, Markdown, CSV and PDFs become PDF, PNG, JPG, WEBP, TXT and DOCX with embedded, subset fonts and no server." />
+<link rel="icon" href="../assets/avatar-icon.png" type="image/png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../styles.css" />
+<script>
+  (function () {
+    document.documentElement.classList.add("js");
+    try {
+      var stored = localStorage.getItem("sd-theme");
+      document.documentElement.dataset.theme = stored || "light";
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+<a class="skip-link" href="#cs-main">Skip to content</a>
+<header class="cs-topbar">
+  <a class="cs-back" href="../index.html#projects"><span aria-hidden="true">←</span> All projects</a>
+  <span class="cs-crumb">Flipfile — converting files without uploading them</span>
+  <button class="cs-theme" id="csTheme" type="button" aria-label="Switch between light and dark mode" aria-pressed="false">◐</button>
+</header>
+
+<main class="cs" id="cs-main">
+  <p class="cs-kicker">Case study 08 — Client-side PDF toolkit</p>
+  <h1>Flipfile — one file in, every format out, nothing leaves the tab</h1>
+  <p class="cs-lede">Drop in images, text, Markdown, CSV, JSON, HTML, code or a PDF, tick every format you want, and Flipfile writes all of them inside the browser tab. No uploads, no accounts, no server.</p>
+
+  <dl class="cs-meta">
+      <div><dt>Role</dt><dd>Solo — conversion pipeline, UI, font handling</dd></div>
+      <div><dt>Stack</dt><dd>React · TypeScript · Vite · pdf-lib · pdf.js</dd></div>
+      <div><dt>Status</dt><dd>Live on GitHub Pages + open source</dd></div>
+      <div><dt>Scope</dt><dd>7 input types, 6 outputs, 0 uploads</dd></div>
+  </dl>
+
+  <div class="cs-actions">
+      <a class="cs-cta" href="https://soumildeopuria123.github.io/flipfile/" target="_blank" rel="noopener">Open Flipfile <span aria-hidden="true">↗</span></a>
+      <a class="cs-link" href="https://github.com/soumildeopuria123/flipfile" target="_blank" rel="noopener">flipfile on GitHub <span aria-hidden="true">↗</span></a>
+  </div>
+
+  <div class="cs-body">
+    <section>
+      <h2>The problem</h2>
+      <p>Every "PDF converter" on the first page of search asks you to upload the file. Sometimes that is a contract or a bank statement. The service is usually free because the file is the product.</p>
+      <p>Doing it in the browser is not just a privacy stance — it removes the queue, the file-size cap and the server bill. The hard part is that a browser has to do the parts a server normally does: real text, real fonts, real page geometry, real DOCX.</p>
+    </section>
+
+    <section>
+      <h2>One entry point, an honest format matrix</h2>
+      <p>Conversion is a single entry point: resolve which ticked formats a file can actually reach, then run each of them. Images go through a canvas and into pdf-lib; text is decoded, wrapped to A4 and drawn with embedded fonts; PDFs are rendered once per page by pdf.js and that canvas is encoded into every requested image format, with the text layer read once and reused for <code>.txt</code> and <code>.docx</code>.</p>
+      <p>"Every ticked format is written for every file that can reach it" sounds obvious until you implement it. Formats that do not apply are skipped rather than faked, no-op round trips (PNG → PNG, PDF → PDF) are never queued, and binary files are detected and rejected instead of being turned into a garbage PDF.</p>
+    </section>
+
+    <section>
+      <h2>Fonts: the expensive part</h2>
+      <p>Selectable text needs real fonts, and real fonts are large. Flipfile bundles Noto Sans (Latin, Greek, Cyrillic) and fetches Noto Sans SC only when a document actually contains CJK — otherwise an English document would pay 17 MB for characters it never shows. Both faces are subset by pdf-lib, so the PDF carries only the glyphs it uses.</p>
+      <p>The limits are documented rather than glossed: Hangul, Arabic, Hebrew, Devanagari, Thai and emoji are not covered, there is no RTL shaping, <code>.docx</code> carries the text layer only — page breaks match page ends, but layout and images are not reconstructed — and scanned PDFs have no text layer to extract.</p>
+    </section>
+
+    <section>
+      <h2>Batch behaviour</h2>
+      <p>Several files at once, per-file progress, save one format across the whole queue (multi-page images zipped per format) or grab everything as a single <code>.zip</code>. A 3-page PDF at 3× takes a moment, and asking for many formats costs one render plus one encode each — not one render each, which is the difference between "slow" and "broken" on a ten-page document.</p>
+      <p>By design there is no backend and no analytics, which also means nothing to break, nothing to rate-limit and nothing to leak.</p>
+    </section>
+
+    <section>
+      <h2>Where to look in the code</h2>
+      <ul class="cs-files">
+        <li><code>src/lib/convert.ts</code> — the single conversion entry point and format matrix.</li>
+        <li><code>src/lib/toPdf.ts</code> — canvas rasterisation and text layout into pdf-lib.</li>
+        <li><code>src/lib/fromPdf.ts</code> — pdf.js render, image encodes, text layer reuse.</li>
+        <li><code>src/lib/textFont.ts</code> — lazy CJK loading and font subsetting.</li>
+        <li><code>src/lib/docx.ts</code> — a real OOXML package built with JSZip.</li>
+      </ul>
+    </section>
+  </div>
+
+  <div class="cs-tags">
+    <span>TypeScript</span><span>React</span><span>pdf-lib</span><span>pdf.js</span><span>JSZip</span><span>Canvas</span><span>Client-side</span>
+  </div>
+</main>
+
+<footer class="cs-foot">
+  <p>Written by Soumil Deopuria — every claim here is checkable in the repository.</p>
+  <nav aria-label="Case study links">
+    <a href="../index.html#projects">All projects</a>
+    <a href="https://tinyurl.com/soumildev">Portfolio</a>
+    <a href="https://github.com/soumildeopuria123">GitHub</a>
+    <a href="mailto:soumil.deopuria@gmail.com">Email</a>
+  </nav>
+</footer>
+<script>
+  (function () {
+    var b = document.getElementById("csTheme");
+    var root = document.documentElement;
+    function sync() { b.setAttribute("aria-pressed", root.dataset.theme === "dark" ? "true" : "false"); }
+    b.addEventListener("click", function () {
+      var next = root.dataset.theme === "dark" ? "light" : "dark";
+      root.dataset.theme = next;
+      try { localStorage.setItem("sd-theme", next); } catch (e) {}
+      sync();
+    });
+    sync();
+  })();
+</script>
+</body>
+</html>

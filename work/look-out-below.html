@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Look Out Below — seven routes, one doodle, one content file · Soumil Deopuria</title>
+<meta name="description" content="A hand-drawn monochrome indie game site: seven routes on one design system, a playable canvas mini-game sharing SVG paths with the UI, and a press-key endpoint." />
+<meta name="theme-color" content="#ffc83d" />
+<meta property="og:type" content="article" />
+<meta property="og:title" content="Look Out Below — seven routes, one doodle, one content file · Soumil Deopuria" />
+<meta property="og:description" content="A hand-drawn monochrome indie game site: seven routes on one design system, a playable canvas mini-game sharing SVG paths with the UI, and a press-key endpoint." />
+<link rel="icon" href="../assets/avatar-icon.png" type="image/png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../styles.css" />
+<script>
+  (function () {
+    document.documentElement.classList.add("js");
+    try {
+      var stored = localStorage.getItem("sd-theme");
+      document.documentElement.dataset.theme = stored || "light";
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+<a class="skip-link" href="#cs-main">Skip to content</a>
+<header class="cs-topbar">
+  <a class="cs-back" href="../index.html#projects"><span aria-hidden="true">←</span> All projects</a>
+  <span class="cs-crumb">Look Out Below — seven routes, one doodle, one content file</span>
+  <button class="cs-theme" id="csTheme" type="button" aria-label="Switch between light and dark mode" aria-pressed="false">◐</button>
+</header>
+
+<main class="cs" id="cs-main">
+  <p class="cs-kicker">Case study 07 — Indie game site</p>
+  <h1>Look Out Below — a game site where the game and the site draw the same lines</h1>
+  <p class="cs-lede">A monochrome site for a small indie game: a framed title screen, a doodle crowd and a falling piano, wrapped around a playable browser mini-game. Every string, character, devlog post and press fact comes from one content module.</p>
+
+  <dl class="cs-meta">
+      <div><dt>Role</dt><dd>Solo — design system, routes, game, Worker</dd></div>
+      <div><dt>Stack</dt><dd>TypeScript · React · React Router · Vite · Tailwind · Hono</dd></div>
+      <div><dt>Status</dt><dd>Live on GitHub Pages + open source</dd></div>
+      <div><dt>Scope</dt><dd>7 routes, 1 design system, 1 content source</dd></div>
+  </dl>
+
+  <div class="cs-actions">
+      <a class="cs-cta" href="https://soumildeopuria123.github.io/look-out-below/" target="_blank" rel="noopener">Visit the site <span aria-hidden="true">↗</span></a>
+      <a class="cs-link" href="https://github.com/soumildeopuria123/look-out-below" target="_blank" rel="noopener">look-out-below on GitHub <span aria-hidden="true">↗</span></a>
+  </div>
+
+  <div class="cs-body">
+    <section>
+      <h2>The problem</h2>
+      <p>Game marketing sites rot fast. The title screen gets a tweak, the character gallery drifts out of sync with the game, the press kit quotes an old blurb, and eventually the site describes a build that no longer exists.</p>
+      <p>I wanted to see whether one content module and one visual system could carry a real game site — seven routes deep — without the drift.</p>
+    </section>
+
+    <section>
+      <h2>Structure</h2>
+      <ul class="ticks">
+        <li><strong>Title screen</strong> — the framed wordmark whose O's look up, with the latest devlog posts.</li>
+        <li><strong>/play</strong> — the mini-game, recent runs and controls, with <code>?start=1</code> to skip the menu.</li>
+        <li><strong>/tutorial</strong> — four steps with animated scenes, and what falls.</li>
+        <li><strong>/characters</strong> — filters, detail modal, character select and score unlocks.</li>
+        <li><strong>/press</strong> — fact sheet, description, images, logo, quotes and a key-request form.</li>
+        <li><strong>/devlog</strong> — posts with tag filtering; and a <strong>/styleguide</strong> that renders every token and component state.</li>
+      </ul>
+      <p>The styleguide is not decoration. Sharing tokens between the marketing pages and the game is what stops the site from drifting into a different product, so it earns its place as a route.</p>
+    </section>
+
+    <section>
+      <h2>The doodle is one set of paths</h2>
+      <p>Characters are SVG path strings in <code>src/game/shapes.ts</code>. The React components draw them as DOM SVG; the canvas game draws the same paths with <code>Path2D</code>. A new hat appears in both places because there is only one hat.</p>
+      <p>The game itself is a fixed-timestep simulation on an 800 × 480 world, tuned through a <code>SPECS</code> table — size, warning time, points, when each object starts appearing — plus a spawn curve in <code>step()</code>. Best score, the last ten runs and the chosen character live in one <code>localStorage</code> namespace; characters unlock at a best score set in content.</p>
+    </section>
+
+    <section>
+      <h2>One content module, one endpoint</h2>
+      <p><code>src/content.ts</code> holds every string, character, devlog post and press fact, and routes every image through a single <code>IMAGES</code> map, so swapping placeholder sketch art for real key art is a file replacement rather than a scavenger hunt.</p>
+      <p>Only one thing needs a server: the press key request. A Hono Worker validates the form and returns a reference, with unknown <code>/api/*</code> routes answering a JSON 404 instead of an HTML page. Everything else is static.</p>
+    </section>
+
+    <section>
+      <h2>Accessibility is part of the brief</h2>
+      <p>Keyboard controls (arrows or A/D, Space/P/Escape to pause), pointer drag and on-screen arrows on touch, automatic pausing when the tab hides, and reduced-motion handling that switches off the line boil, screen shake and decorative loops. A hand-drawn aesthetic tempts you into constant motion; the motion is the first thing that should go when someone asks it to.</p>
+    </section>
+
+    <section>
+      <h2>Where to look in the code</h2>
+      <ul class="cs-files">
+        <li><code>src/content.ts</code> — every string, character, devlog post and press fact.</li>
+        <li><code>src/game/shapes.ts</code> — the doodles, shared by DOM and canvas.</li>
+        <li><code>src/game/engine.ts</code> — the fixed-timestep simulation and spawn curve.</li>
+        <li><code>src/lib/scores.ts</code> — best score, recent runs and unlocks.</li>
+        <li><code>src/worker/index.ts</code> — the press-request endpoint.</li>
+      </ul>
+    </section>
+  </div>
+
+  <div class="cs-tags">
+    <span>React</span><span>React Router</span><span>Tailwind CSS</span><span>Hono</span><span>Canvas</span><span>Vite</span>
+  </div>
+</main>
+
+<footer class="cs-foot">
+  <p>Written by Soumil Deopuria — every claim here is checkable in the repository.</p>
+  <nav aria-label="Case study links">
+    <a href="../index.html#projects">All projects</a>
+    <a href="https://tinyurl.com/soumildev">Portfolio</a>
+    <a href="https://github.com/soumildeopuria123">GitHub</a>
+    <a href="mailto:soumil.deopuria@gmail.com">Email</a>
+  </nav>
+</footer>
+<script>
+  (function () {
+    var b = document.getElementById("csTheme");
+    var root = document.documentElement;
+    function sync() { b.setAttribute("aria-pressed", root.dataset.theme === "dark" ? "true" : "false"); }
+    b.addEventListener("click", function () {
+      var next = root.dataset.theme === "dark" ? "light" : "dark";
+      root.dataset.theme = next;
+      try { localStorage.setItem("sd-theme", next); } catch (e) {}
+      sync();
+    });
+    sync();
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Recall — scheduling memory instead of guessing at it · Soumil Deopuria</title>
+<meta name="description" content="A flashcard app built on FSRS-4.5: per-card memory models, a real retention setting, three study modes and gamification that never invents your progress." />
+<meta name="theme-color" content="#ffc83d" />
+<meta property="og:type" content="article" />
+<meta property="og:title" content="Recall — scheduling memory instead of guessing at it · Soumil Deopuria" />
+<meta property="og:description" content="A flashcard app built on FSRS-4.5: per-card memory models, a real retention setting, three study modes and gamification that never invents your progress." />
+<link rel="icon" href="../assets/avatar-icon.png" type="image/png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../styles.css" />
+<script>
+  (function () {
+    document.documentElement.classList.add("js");
+    try {
+      var stored = localStorage.getItem("sd-theme");
+      document.documentElement.dataset.theme = stored || "light";
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+<a class="skip-link" href="#cs-main">Skip to content</a>
+<header class="cs-topbar">
+  <a class="cs-back" href="../index.html#projects"><span aria-hidden="true">←</span> All projects</a>
+  <span class="cs-crumb">Recall — scheduling memory instead of guessing at it</span>
+  <button class="cs-theme" id="csTheme" type="button" aria-label="Switch between light and dark mode" aria-pressed="false">◐</button>
+</header>
+
+<main class="cs" id="cs-main">
+  <p class="cs-kicker">Case study 04 — Spaced repetition</p>
+  <h1>Recall — FSRS, gamified without faking progress</h1>
+  <p class="cs-lede">Recall is a study app in the spirit of Anki and Quizlet: decks, flashcards, multiple-choice learning and a timed match game, all scheduled by a real memory model instead of a fixed interval table.</p>
+
+  <dl class="cs-meta">
+      <div><dt>Role</dt><dd>Solo — scheduler, API, app, gamification</dd></div>
+      <div><dt>Stack</dt><dd>TypeScript · React · Hono · Cloudflare Workers · D1 · R2</dd></div>
+      <div><dt>Status</dt><dd>Live + open source</dd></div>
+      <div><dt>Scope</dt><dd>3 study modes, 1 shared scheduler, 0 fake progress</dd></div>
+  </dl>
+
+  <div class="cs-actions">
+      <a class="cs-cta" href="https://site-da9af0de96b1451b933ba1842f96ed1a.freebuff.page/" target="_blank" rel="noopener">Study with Recall <span aria-hidden="true">↗</span></a>
+      <a class="cs-link" href="https://github.com/soumildeopuria123/recall-flashcards" target="_blank" rel="noopener">recall-flashcards <span aria-hidden="true">↗</span></a>
+  </div>
+
+  <div class="cs-body">
+    <section>
+      <h2>The problem</h2>
+      <p>Most flashcard side projects implement "interval × 2 when right, reset when wrong". It looks fine for a week and then collapses: easy cards return too often, hard cards vanish for months, and the app has no idea which cards you are about to forget.</p>
+      <p>The second problem is honesty. Gamified study apps love a pre-filled dashboard — 40% mastery on day one, a seven-day streak you never earned. That makes a demo look alive and a new user feel lied to.</p>
+    </section>
+
+    <section>
+      <h2>A real memory model, shared by both sides</h2>
+      <p>Scheduling is FSRS-4.5, the open algorithm behind Anki's FSRS support, in one module imported by both the Worker and the app. Each card carries difficulty (1–10, mean-reverting) and stability (days — the half-life of recall); each rating updates both from the forgetting curve, and intervals are chosen so predicted recall at review time lands on your target rather than on a doubling rule.</p>
+      <p>Target retention is a real setting, 80–97%, and it drives every interval the server computes <em>and</em> the interval each button previews. Study order is risk-weighted: most overdue and least likely to be recalled first. A 30-day forecast projects the workload ahead and reports how many cards are slipping below target, which is the number an actual student needs.</p>
+    </section>
+
+    <section>
+      <h2>Three modes, one scheduler</h2>
+      <ul class="ticks">
+        <li><strong>Flashcards</strong> — Again / Hard / Good / Easy (keys 1–4) with an interval preview on every button, a missed card re-queued before the round ends, and Backspace to undo a grade.</li>
+        <li><strong>Learn</strong> — multiple choice plus type-the-answer, with answers normalised for case, accents and punctuation and a single typo forgiven in words of four letters or more.</li>
+        <li><strong>Match</strong> — a timed pairing game; right and wrong map onto Good and Again so the model still learns something real.</li>
+      </ul>
+      <p>Gamification sits on top without touching the model: XP per correct card and per perfect round, a level every 100 XP, a daily goal, five hearts per round, combos, an activity heatmap and accuracy history. A round that dies early says so in the summary instead of quietly awarding full credit.</p>
+    </section>
+
+    <section>
+      <h2>Details worth stealing</h2>
+      <p><strong>CSV in and out are strictly inverse.</strong> <code>parseCsv</code> and <code>toCsv</code> live next to the deck routes, handle quoted cells with commas, quotes and newlines, and round-trip cleanly — the only way a "simple" import/export feature stays trustworthy.</p>
+      <p><strong>Pronounced by the browser.</strong> The Web Speech API speaks a term or definition with no network and no key: a Listen button, an Auto toggle and an <code>L</code> shortcut, remembered per browser.</p>
+      <p><strong>Images addressed by card, never by storage key.</strong> Card pictures live in R2 but every request goes through the card row, so a key cannot be guessed into another user's photo. Every <code>/api/*</code> route requires a session, scopes queries by <code>owner_sub</code>, requires same-origin mutations and returns <code>private, no-store</code> for personalised data.</p>
+    </section>
+
+    <section>
+      <h2>How it is verified</h2>
+      <p>The scheduler, the part that is easy to get subtly wrong, ships with its own numeric check: <code>node --experimental-strip-types scripts/fsrs-check.ts</code> runs 20 assertions over the FSRS maths. New accounts are seeded with the starter decks and nothing else — every new profile opens at 0% mastery, streak 0 and XP 0, because fabricated progress is a bug.</p>
+    </section>
+
+    <section>
+      <h2>Where to look in the code</h2>
+      <ul class="cs-files">
+        <li><code>src/shared/fsrs.ts</code> — difficulty, stability, intervals, shared by Worker and app.</li>
+        <li><code>src/worker/routes/decks.ts</code> — decks, cards, images, CSV, session recording.</li>
+        <li><code>src/worker/routes/account.ts</code> — profile, stats, preferences, forecast.</li>
+        <li><code>src/app/pages/</code> — Flashcards, Learn and Match.</li>
+        <li><code>src/app/lib/typing.ts</code> — answer normalisation and the typo rule.</li>
+      </ul>
+    </section>
+  </div>
+
+  <div class="cs-tags">
+    <span>TypeScript</span><span>React</span><span>Hono</span><span>Cloudflare Workers</span><span>D1</span><span>R2</span><span>FSRS-4.5</span>
+  </div>
+</main>
+
+<footer class="cs-foot">
+  <p>Written by Soumil Deopuria — every claim here is checkable in the repository.</p>
+  <nav aria-label="Case study links">
+    <a href="../index.html#projects">All projects</a>
+    <a href="https://tinyurl.com/soumildev">Portfolio</a>
+    <a href="https://github.com/soumildeopuria123">GitHub</a>
+    <a href="mailto:soumil.deopuria@gmail.com">Email</a>
+  </nav>
+</footer>
+<script>
+  (function () {
+    var b = document.getElementById("csTheme");
+    var root = document.documentElement;
+    function sync() { b.setAttribute("aria-pressed", root.dataset.theme === "dark" ? "true" : "false"); }
+    b.addEventListener("click", function () {
+      var next = root.dataset.theme === "dark" ? "light" : "dark";
+      root.dataset.theme = next;
+      try { localStorage.setItem("sd-theme", next); } catch (e) {}
+      sync();
+    });
+    sync();
+  })();
+</script>
+</body>
+</html>

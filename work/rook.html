@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Rook — realtime chess with a server that cannot be overruled · Soumil Deopuria</title>
+<meta name="description" content="Building a realtime chess room: compare-and-set game revisions, guests without accounts, eight rated practice bots and a post-game review that grades every move." />
+<meta name="theme-color" content="#ffc83d" />
+<meta property="og:type" content="article" />
+<meta property="og:title" content="Rook — realtime chess with a server that cannot be overruled · Soumil Deopuria" />
+<meta property="og:description" content="Building a realtime chess room: compare-and-set game revisions, guests without accounts, eight rated practice bots and a post-game review that grades every move." />
+<link rel="icon" href="../assets/avatar-icon.png" type="image/png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../styles.css" />
+<script>
+  (function () {
+    document.documentElement.classList.add("js");
+    try {
+      var stored = localStorage.getItem("sd-theme");
+      document.documentElement.dataset.theme = stored || "light";
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+<a class="skip-link" href="#cs-main">Skip to content</a>
+<header class="cs-topbar">
+  <a class="cs-back" href="../index.html#projects"><span aria-hidden="true">←</span> All projects</a>
+  <span class="cs-crumb">Rook — realtime chess with a server that cannot be overruled</span>
+  <button class="cs-theme" id="csTheme" type="button" aria-label="Switch between light and dark mode" aria-pressed="false">◐</button>
+</header>
+
+<main class="cs" id="cs-main">
+  <p class="cs-kicker">Case study 02 — Realtime chess</p>
+  <h1>Rook — two players, one board, no lost moves</h1>
+  <p class="cs-lede">Rook is a chess room in the browser: realtime games with friends, eight practice opponents from beginner to Stockfish, private invite links, and a review that grades every move you played. The interesting part is not the board — it is making two browsers agree on one game without either of them being trusted.</p>
+
+  <dl class="cs-meta">
+      <div><dt>Role</dt><dd>Solo — protocol, Worker API, client, bot engine</dd></div>
+      <div><dt>Stack</dt><dd>TypeScript · React · Cloudflare Workers + D1 · realtime rooms</dd></div>
+      <div><dt>Status</dt><dd>Live + open source</dd></div>
+      <div><dt>Scope</dt><dd>8 bot levels, 2 players, 0 client-authoritative moves</dd></div>
+  </dl>
+
+  <div class="cs-actions">
+      <a class="cs-cta" href="https://site-08dea366683e4f4b848feda417d2ce30.freebuff.page/login" target="_blank" rel="noopener">Play Rook <span aria-hidden="true">↗</span></a>
+      <a class="cs-link" href="https://github.com/soumildeopuria123/rook" target="_blank" rel="noopener">rook on GitHub <span aria-hidden="true">↗</span></a>
+  </div>
+
+  <div class="cs-body">
+    <section>
+      <h2>The problem</h2>
+      <p>Multiplayer board games are a distributed-systems problem wearing a nice coat of paint. Both players act at once, connections drop mid-move, clocks keep running while nobody is looking, and every one of those cases is an opportunity to show one player a board the other never saw.</p>
+      <p>On top of that, a portfolio chess app should let a stranger play immediately. Requiring an account before the first pawn move loses most visitors, but guests still need a stable identity so their seat cannot be hijacked.</p>
+    </section>
+
+    <section>
+      <h2>The core decision: the server owns the position</h2>
+      <p>Every online move is validated server-side and committed with a compare-and-set on the game's <code>revision</code>. The whole state — position, clock, outcome — lands atomically or not at all, so two moves arriving together cannot overwrite each other: the stale one is rejected and its client resyncs.</p>
+      <p>Realtime messages are deliberately useless on their own. A published event carries only a revision number; clients fetch authoritative state, ignore anything older than what they hold, and resync after a reconnect. A four-second snapshot fallback repairs a missed publication and settles clocks even if realtime is unavailable entirely, and clocks are server time, settled on the next read or write rather than by a timer the client controls.</p>
+    </section>
+
+    <section>
+      <h2>Identity without a sign-up wall</h2>
+      <p>Guests get a random credential whose SHA-256 hash is stored in D1; the credential itself lives only in an <code>HttpOnly</code>, <code>SameSite</code> cookie that is <code>Secure</code> on hosted origins. Signing in before joining associates that seat with the verified account id, so the same player can resume on another device and keep their record — while guest history stays in that browser and is never retroactively claimed.</p>
+      <p>Invites identify a game; they never authorise a move. Signing out does not let a guest cookie inherit the account's seats. Those sentences are the security model, and they are worth writing down because each one is a decision, not an accident.</p>
+    </section>
+
+    <section>
+      <h2>Eight opponents, three kinds of cheating (the legal kind)</h2>
+      <p>Below 1500 the bots score moves two plies deep and sometimes settle for less than their best. At 1800 and 2100 a real search takes over: iterative deepening, alpha-beta pruning, a capture search, a tapered middlegame/endgame evaluation and a time budget that goes deeper when few pieces remain.</p>
+      <p>The top two levels are Stockfish 19 in WebAssembly, lite single-threaded build, strength capped through <code>UCI_LimitStrength</code>/<code>UCI_Elo</code>, running in a browser Worker so the search never blocks the board. Below that, nine named players carry opening books built from their own public games: each game is replayed once, the first 28 plies become a position-keyed book (so transpositions merge), weighted by how often the player chose each reply, and their main line is kept even where a position is too rare to make the per-ply cut. Past the book, a style function picks among Stockfish's eight best moves by how much that player prefers them — Gukesh still reaches for …c5, Karpov for …Nf6. It is imitation, not a trained model, and the README says so instead of implying otherwise.</p>
+    </section>
+
+    <section>
+      <h2>The review that grades the game</h2>
+      <p>When a game ends, "Analyse" replays it and asks the engine about every position at full strength — depth 24, three best lines, a fifteen-second ceiling — then grades each move by the centipawns it gave up against the best move from the same search on the same position. Grading against the next position instead, the obvious shortcut, lets two searches disagree by a few centipawns and turn a sound move into an inaccuracy.</p>
+      <p>Small print that took the longest: a mate counts as a mate (delivering one is best, not worst), fewer than a dozen centipawns is search noise and never marked a mistake, the hash table survives the whole review, and a knight-or-better sacrifice that keeps the game playable is labelled brilliant. Each side gets an accuracy figure from a win-probability curve.</p>
+    </section>
+
+    <section>
+      <h2>How it is verified</h2>
+      <p>A smoke script plays a real game to checkmate against a local deployment and asserts the things that are easy to get quietly wrong: simultaneous seat claims, legal moves only, stale revisions rejected, same-origin protection, nonmember rejection, a real WebSocket update, reload persistence and history. Alongside it: a typecheck and the unit suite.</p>
+      <p>The honest limits are in the README too — casual games, no matchmaking rating, no anti-cheat claim, and Stockfish's GPL v3 shipping with the deployed bundle while the rest of the app does not.</p>
+    </section>
+
+    <section>
+      <h2>Where to look in the code</h2>
+      <ul class="cs-files">
+        <li><code>src/worker/index.ts</code> — guest sessions, accounts, D1, lobby and game APIs.</li>
+        <li><code>src/shared/game.ts</code> — chess.js validation, history, outcomes, clocks.</li>
+        <li><code>src/app/Board.tsx</code> — piece identity, animations, legal destinations, promotion.</li>
+        <li><code>src/shared/review.ts</code> — move labels and accuracy from engine lines.</li>
+        <li><code>scripts/build-player-books.ts</code> — the opening-book corpus builder.</li>
+      </ul>
+    </section>
+  </div>
+
+  <div class="cs-tags">
+    <span>TypeScript</span><span>React</span><span>Cloudflare Workers</span><span>D1</span><span>WebSockets</span><span>Stockfish WASM</span><span>chess.js</span>
+  </div>
+</main>
+
+<footer class="cs-foot">
+  <p>Written by Soumil Deopuria — every claim here is checkable in the repository.</p>
+  <nav aria-label="Case study links">
+    <a href="../index.html#projects">All projects</a>
+    <a href="https://tinyurl.com/soumildev">Portfolio</a>
+    <a href="https://github.com/soumildeopuria123">GitHub</a>
+    <a href="mailto:soumil.deopuria@gmail.com">Email</a>
+  </nav>
+</footer>
+<script>
+  (function () {
+    var b = document.getElementById("csTheme");
+    var root = document.documentElement;
+    function sync() { b.setAttribute("aria-pressed", root.dataset.theme === "dark" ? "true" : "false"); }
+    b.addEventListener("click", function () {
+      var next = root.dataset.theme === "dark" ? "light" : "dark";
+      root.dataset.theme = next;
+      try { localStorage.setItem("sd-theme", next); } catch (e) {}
+      sync();
+    });
+    sync();
+  })();
+</script>
+</body>
+</html>

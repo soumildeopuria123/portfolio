@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Little Wings — a game that replays identically everywhere · Soumil Deopuria</title>
+<meta name="description" content="An illustrated Flappy Bird built with deterministic fixed-step physics, seeded courses, code-native artwork and synthesized audio." />
+<meta name="theme-color" content="#ffc83d" />
+<meta property="og:type" content="article" />
+<meta property="og:title" content="Little Wings — a game that replays identically everywhere · Soumil Deopuria" />
+<meta property="og:description" content="An illustrated Flappy Bird built with deterministic fixed-step physics, seeded courses, code-native artwork and synthesized audio." />
+<link rel="icon" href="../assets/avatar-icon.png" type="image/png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../styles.css" />
+<script>
+  (function () {
+    document.documentElement.classList.add("js");
+    try {
+      var stored = localStorage.getItem("sd-theme");
+      document.documentElement.dataset.theme = stored || "light";
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+<a class="skip-link" href="#cs-main">Skip to content</a>
+<header class="cs-topbar">
+  <a class="cs-back" href="../index.html#projects"><span aria-hidden="true">←</span> All projects</a>
+  <span class="cs-crumb">Little Wings — a game that replays identically everywhere</span>
+  <button class="cs-theme" id="csTheme" type="button" aria-label="Switch between light and dark mode" aria-pressed="false">◐</button>
+</header>
+
+<main class="cs" id="cs-main">
+  <p class="cs-kicker">Case study 06 — Arcade game</p>
+  <h1>Little Wings — 120 Hz physics, zero image requests</h1>
+  <p class="cs-lede">A small arcade game drawn entirely in code: a coral bird, sculpted pipes and a layered landscape that loads in under a second because there is nothing to load.</p>
+
+  <dl class="cs-meta">
+      <div><dt>Role</dt><dd>Solo — physics, rendering, audio, UI</dd></div>
+      <div><dt>Stack</dt><dd>TypeScript · Vite · Canvas 2D · Web Audio</dd></div>
+      <div><dt>Status</dt><dd>Live on GitHub Pages + open source</dd></div>
+      <div><dt>Scope</dt><dd>120 Hz fixed step, 0 image or font requests</dd></div>
+  </dl>
+
+  <div class="cs-actions">
+      <a class="cs-cta" href="https://soumildeopuria123.github.io/little-wings/" target="_blank" rel="noopener">Play Little Wings <span aria-hidden="true">↗</span></a>
+      <a class="cs-link" href="https://github.com/soumildeopuria123/little-wings" target="_blank" rel="noopener">little-wings on GitHub <span aria-hidden="true">↗</span></a>
+  </div>
+
+  <div class="cs-body">
+    <section>
+      <h2>The problem</h2>
+      <p>A one-mechanic arcade game is mostly a fairness problem. If the simulation advances with the frame rate, the same tap behaves differently on a 60 Hz laptop and a 144 Hz monitor, and a decent run can feel like luck.</p>
+      <p>The second constraint was weight. A canvas game that ships sprites and audio files spends its first second on the network; this one was meant to be playable immediately.</p>
+    </section>
+
+    <section>
+      <h2>Determinism as the design</h2>
+      <p>Physics runs at a fixed 120 Hz step on seeded courses. Rendering and viewport size do not change collision coordinates or scoring, so a flight replays identically on any device or frame rate — and there is replay validation to prove it. A flight is capped at six minutes, which keeps the seed space honest.</p>
+      <p>Controls are deliberately over-supplied: Space, arrow up, a pointer click or a touch all flap; Escape or P pauses; leaving the tab pauses automatically, and resuming counts down before restoring the exact simulation state instead of snapping the bird forward.</p>
+    </section>
+
+    <section>
+      <h2>Everything is drawn, everything is synthesised</h2>
+      <p>Bird, pipes, sky, clouds, hills, terrain and particles are code — resolution independent, no sprite atlas, no image requests. Fonts are bundled locally. Sound is short synthesized Web Audio, opt-in, with nothing to download.</p>
+      <p>That constraint pushes design decisions into interesting places: a pipeline of layered bands with parallax gives depth without assets, and colour choice carries the whole look.</p>
+    </section>
+
+    <section>
+      <h2>Milestones that never kill a run</h2>
+      <p>At 25, then 50, then every 50 points, a palm-sized critter pops out of the grass, holds up the score for about a second and a half and ducks away. The placement is the design: it lives in the ground band the bird can never enter, so it cannot cover the pipe or gap you are aiming for, cannot steal focus and cannot interrupt a flight.</p>
+      <p>With reduced motion the critter appears and fades with no wiggle, hop or confetti. The celebration is a reward, not an obstacle.</p>
+    </section>
+
+    <section>
+      <h2>How it is verified</h2>
+      <p>Tests cover the deterministic simulation, the collision boundaries and replay validation — the three things that decide whether the game is fair. No leaderboard and no account: your best flight is kept on this device, which removes an entire backend and its privacy questions.</p>
+    </section>
+
+    <section>
+      <h2>Where to look in the code</h2>
+      <ul class="cs-files">
+        <li><code>src/game/physics.ts</code> — fixed 120 Hz step, seeded courses, collision geometry.</li>
+        <li><code>src/game/render.ts</code> — all artwork, including the milestone critters.</li>
+        <li><code>src/game/sound.ts</code> — synthesized audio, no downloads.</li>
+        <li><code>src/main.ts</code> — UI states, controls, milestone schedule, local best.</li>
+      </ul>
+    </section>
+  </div>
+
+  <div class="cs-tags">
+    <span>TypeScript</span><span>Vite</span><span>Canvas 2D</span><span>Web Audio</span><span>Cloudflare Workers</span>
+  </div>
+</main>
+
+<footer class="cs-foot">
+  <p>Written by Soumil Deopuria — every claim here is checkable in the repository.</p>
+  <nav aria-label="Case study links">
+    <a href="../index.html#projects">All projects</a>
+    <a href="https://tinyurl.com/soumildev">Portfolio</a>
+    <a href="https://github.com/soumildeopuria123">GitHub</a>
+    <a href="mailto:soumil.deopuria@gmail.com">Email</a>
+  </nav>
+</footer>
+<script>
+  (function () {
+    var b = document.getElementById("csTheme");
+    var root = document.documentElement;
+    function sync() { b.setAttribute("aria-pressed", root.dataset.theme === "dark" ? "true" : "false"); }
+    b.addEventListener("click", function () {
+      var next = root.dataset.theme === "dark" ? "light" : "dark";
+      root.dataset.theme = next;
+      try { localStorage.setItem("sd-theme", next); } catch (e) {}
+      sync();
+    });
+    sync();
+  })();
+</script>
+</body>
+</html>

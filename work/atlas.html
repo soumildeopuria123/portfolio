@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Atlas — the tutor that will not hand over the answer · Soumil Deopuria</title>
+<meta name="description" content="How I built an adaptive Socratic tutor with gated assessments, guaranteed answer-key privacy and atomic virtual credits." />
+<meta name="theme-color" content="#ffc83d" />
+<meta property="og:type" content="article" />
+<meta property="og:title" content="Atlas — the tutor that will not hand over the answer · Soumil Deopuria" />
+<meta property="og:description" content="How I built an adaptive Socratic tutor with gated assessments, guaranteed answer-key privacy and atomic virtual credits." />
+<link rel="icon" href="../assets/avatar-icon.png" type="image/png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../styles.css" />
+<script>
+  (function () {
+    document.documentElement.classList.add("js");
+    try {
+      var stored = localStorage.getItem("sd-theme");
+      document.documentElement.dataset.theme = stored || "light";
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+<a class="skip-link" href="#cs-main">Skip to content</a>
+<header class="cs-topbar">
+  <a class="cs-back" href="../index.html#projects"><span aria-hidden="true">←</span> All projects</a>
+  <span class="cs-crumb">Atlas — the tutor that will not hand over the answer</span>
+  <button class="cs-theme" id="csTheme" type="button" aria-label="Switch between light and dark mode" aria-pressed="false">◐</button>
+</header>
+
+<main class="cs" id="cs-main">
+  <p class="cs-kicker">Case study 01 — EdTech platform</p>
+  <h1>Atlas — teaching a ladder instead of a lookup table</h1>
+  <p class="cs-lede">Atlas is a full-stack tutoring platform for eight technical subjects, built on one rule: you cannot skip the foundations. Every subject is a five-layer ladder, advanced material stays locked until you pass a timed paper at 75%, and the whole thing has to run with no API key and no external service.</p>
+
+  <dl class="cs-meta">
+      <div><dt>Role</dt><dd>Solo — design, API, client, content model</dd></div>
+      <div><dt>Stack</dt><dd>Next.js 15 · Express · Prisma · PostgreSQL / SQLite</dd></div>
+      <div><dt>Status</dt><dd>Live + open source</dd></div>
+      <div><dt>Scope</dt><dd>8 courses × 5 gated layers</dd></div>
+  </dl>
+
+  <div class="cs-actions">
+      <a class="cs-cta" href="https://site-65afc13a41b141c68e2587881af9e263.freebuff.page/login?next=/" target="_blank" rel="noopener">Open Atlas <span aria-hidden="true">↗</span></a>
+      <a class="cs-link" href="https://github.com/soumildeopuria123/atlas-socratic-tutor" target="_blank" rel="noopener">atlas-socratic-tutor <span aria-hidden="true">↗</span></a>
+  </div>
+
+  <div class="cs-body">
+    <section>
+      <h2>The problem</h2>
+      <p>Tutoring products fail students in two opposite ways. The first is a chat box that answers whatever is asked, including a question the learner is three levels away from being ready for. The second is a video course that unlocks everything up front, so the beginner picks the hardest module, bounces off it, and concludes the subject is beyond them.</p>
+      <p>I wanted a product whose <em>refusal</em> is the feature: an engine that teaches the current step, tests it honestly, and declines to jump ahead. That constraint shapes the data model, the assessment system and the API — before it changes a single pixel.</p>
+    </section>
+
+    <section>
+      <h2>What I built</h2>
+      <ul>
+        <li><strong>Eight courses × five layers</strong> — Trigonometry, Calculus, Linear Algebra, Data Structures, Algorithms, Operating Systems, Machine Learning and Tech Ethics. Layer 1 assumes nothing; layer N+1 is <code>LOCKED</code> until layer N is <code>PASSED</code>.</li>
+        <li><strong>A curriculum-bound tutor</strong> — each layer ships four concepts with intuition, a worked example, a reference table, a Mermaid diagram, three pitfalls and an applied checkpoint. The deterministic Socratic engine answers from that material only, so it works with zero keys; an optional Python service can enrich it through hybrid retrieval without contradicting the source of truth.</li>
+        <li><strong>Seeded assessments</strong> — an eight-question paper, pass mark six, per-tier timers of 18/30/48 minutes, full-screen secure mode, integrity telemetry and a genuinely different retest variant each time.</li>
+        <li><strong>An economy that cannot go negative</strong> — 60 starting credits, costs per message, lesson, code run and assessment, rewards for mastery and daily reviews, every movement written to an audit log.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>The decisions that mattered</h2>
+      <p><strong>Answer keys never leave the server.</strong> The client receives prompts and options, nothing else. Grading happens where the key lives, and the smoke test asserts that the key is absent from the wire — a regression here is caught by a script, not by a bug report.</p>
+      <p><strong>Debits are one conditional SQL statement.</strong> A single <code>UPDATE … WHERE credits &gt;= amount</code> cannot race: two parallel requests either both succeed within the balance or one returns nothing to spend. Reads followed by writes, the obvious implementation, would have let a double-click overspend.</p>
+      <p><strong>Lock recalculation runs on deletion, not just on pass.</strong> Removing an early module could otherwise leave later layers open behind a broken prerequisite chain, so progress is recomputed rather than patched.</p>
+      <p><strong>Two schemas from one Prisma model.</strong> Production targets PostgreSQL with native JSON columns; local development runs SQLite, which has no JSON type, so a generated dev schema stores those columns as text and a small <code>db.js</code> bridge converts on the way in and out. That keeps <code>npm run setup</code> working with nothing installed while the deployable schema stays honest.</p>
+    </section>
+
+    <section>
+      <h2>Where the platform is thin, on purpose</h2>
+      <p>The code sandbox runs on the API host behind five tripwires — no shell, a temp directory, an 8-second timeout, bounded output, and a production gate that refuses to run unless explicitly enabled. It is bounded, not isolated: the README says plainly that it is not a security boundary and belongs behind a container or microVM before untrusted users reach it.</p>
+      <p>The same is true of the tutor. A deterministic engine cannot improvise, which is exactly why it never invents a fact; open-ended enrichment is opt-in through the Python engine and a key. <code>window_blur</code> is logged as telemetry but deliberately not penalised — notifications are not cheating.</p>
+    </section>
+
+    <section>
+      <h2>How it is verified</h2>
+      <p>Four checks ship with the repo: a <code>node:test</code> unit suite covering the curriculum contract, quiz determinism, the 75% boundary and SM-2 scheduling; a strict <code>tsc --noEmit</code>; a production <code>next build</code>; and an end-to-end smoke script that signs up a disposable learner, generates a lesson, confirms a locked layer is refused, starts an attempt, verifies the key is not on the wire, submits the key read from the database, then checks unlock, flashcard seeding, SM-2 scheduling, reset confirmation and the sandbox.</p>
+      <p>The security notes read like a checklist rather than a claim: bcrypt at 12 rounds, one login error for both unknown user and wrong password, JWTs in <code>httpOnly</code> <code>SameSite=Lax</code> cookies, CORS pinned to one origin, 256 KB body cap, and a production list that swaps <code>db push</code> for migrations and turns the demo seed off.</p>
+    </section>
+
+    <section>
+      <h2>Where to look in the code</h2>
+      <ul class="cs-files">
+        <li><code>server/atlas/courses/*.js</code> — the eight curricula, the single source of truth.</li>
+        <li><code>server/credits.js</code> — the atomic debit and its audit log.</li>
+        <li><code>server/atlas/quiz.js</code> — seeded variant generation and grading.</li>
+        <li><code>server/routes/</code> — auth, progress, assessment, SRS, tutor and sandbox APIs.</li>
+        <li><code>client/src/app/</code> — login, dashboard, chat, assessment and SRS screens.</li>
+      </ul>
+    </section>
+  </div>
+
+  <div class="cs-tags">
+    <span>Next.js</span><span>Express</span><span>Prisma</span><span>PostgreSQL</span><span>SM-2</span><span>bcrypt</span><span>node:test</span>
+  </div>
+</main>
+
+<footer class="cs-foot">
+  <p>Written by Soumil Deopuria — every claim here is checkable in the repository.</p>
+  <nav aria-label="Case study links">
+    <a href="../index.html#projects">All projects</a>
+    <a href="https://tinyurl.com/soumildev">Portfolio</a>
+    <a href="https://github.com/soumildeopuria123">GitHub</a>
+    <a href="mailto:soumil.deopuria@gmail.com">Email</a>
+  </nav>
+</footer>
+<script>
+  (function () {
+    var b = document.getElementById("csTheme");
+    var root = document.documentElement;
+    function sync() { b.setAttribute("aria-pressed", root.dataset.theme === "dark" ? "true" : "false"); }
+    b.addEventListener("click", function () {
+      var next = root.dataset.theme === "dark" ? "light" : "dark";
+      root.dataset.theme = next;
+      try { localStorage.setItem("sd-theme", next); } catch (e) {}
+      sync();
+    });
+    sync();
+  })();
+</script>
+</body>
+</html>
