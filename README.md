@@ -2,7 +2,9 @@
 
 Source for my personal portfolio site: AI/ML engineer, selected projects, certifications and a small canvas arcade.
 
-**Live:** https://site-79d5c448471d4eae83bc4c5b9c7eb682.freebuff.page
+**Live:** https://tinyurl.com/soumildev
+
+(Alias: https://tinyurl.com/soumil-portfolio — direct URL: https://site-55bf5fd170cb49d5af826c39b27e04ae.freebuff.page)
 
 ## Files
 
