@@ -472,6 +472,32 @@ main { display: block; }
 .section-head { max-width: 760px; margin-bottom: 46px; }
 .section-sub { margin: 0; color: var(--muted); max-width: 62ch; }
 
+/* ---------- intro film ---------- */
+
+.intro-film {
+  margin: 0;
+  padding: 14px;
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: var(--shadow-lg);
+}
+
+.intro-film video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border: 2.5px solid var(--ink);
+  border-radius: 10px;
+  background: #070b18;
+}
+
+@media (max-width: 620px) {
+  .intro-film { padding: 8px; border-radius: 14px; box-shadow: var(--shadow); }
+  .intro-film video { border-radius: 8px; }
+}
+
 /* ---------- projects ---------- */
 
 .project-grid {
