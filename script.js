@@ -157,7 +157,7 @@
       },
       {
         label: "04 / credentials",
-        body: "Nineteen certificates across cloud, security, GenAI, ML and data — Coforge, Microsoft and the Raspberry Pi Foundation. Every one is on file as a PDF.",
+        body: "Nineteen certificates and a Coforge internship completion letter across cloud, security, GenAI, ML and data — Coforge, Microsoft and the Raspberry Pi Foundation. Every one is on file as a PDF.",
         chips: ["Cloud", "Security", "GenAI", "ML"],
         link: { href: "#certifications", text: "Open the certificates" }
       },
