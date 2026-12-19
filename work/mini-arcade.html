@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mini Arcade — 34 short games, zero dependencies, one static site · Soumil Deopuria</title>
+<meta name="description" content="Mini Arcade: 34 playable browser games across six categories in one dependency-free static site, with an editorial light and dark UI, offline play and saved best scores." />
+<meta name="theme-color" content="#ff6a33" />
+<meta property="og:type" content="article" />
+<meta property="og:title" content="Mini Arcade — 34 short games, zero dependencies, one static site · Soumil Deopuria" />
+<meta property="og:description" content="Mini Arcade: 34 playable browser games across six categories in one dependency-free static site, with an editorial light and dark UI, offline play and saved best scores." />
+<link rel="icon" href="../assets/avatar-icon.png" type="image/png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../styles.css" />
+<script>
+  (function () {
+    document.documentElement.classList.add("js");
+    try {
+      var stored = localStorage.getItem("sd-theme");
+      document.documentElement.dataset.theme = stored || "light";
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+<a class="skip-link" href="#cs-main">Skip to content</a>
+<header class="cs-topbar">
+  <a class="cs-back" href="../index.html#projects"><span aria-hidden="true">←</span> All projects</a>
+  <span class="cs-crumb">Mini Arcade — 34 short games, zero dependencies, one static site</span>
+  <button class="cs-theme" id="csTheme" type="button" aria-label="Switch between light and dark mode" aria-pressed="false">◐</button>
+</header>
+
+<main class="cs" id="cs-main">
+  <p class="cs-kicker">Case study 09 — Browser arcade</p>
+  <h1>Mini Arcade — 34 playable games, zero dependencies, one static site</h1>
+  <p class="cs-lede">An arcade of 34 short browser games across six categories. Every game lives in its own small file, every screen shares one design system, and there is no framework, no build step and no external font anywhere.</p>
+
+  <dl class="cs-meta">
+      <div><dt>Role</dt><dd>Solo — design system, front-end, 34 games</dd></div>
+      <div><dt>Stack</dt><dd>HTML · CSS · JavaScript · Canvas · Service Worker</dd></div>
+      <div><dt>Status</dt><dd>Live on GitHub Pages + open source</dd></div>
+      <div><dt>Scope</dt><dd>34 games, 6 categories, 0 dependencies</dd></div>
+  </dl>
+
+  <div class="cs-actions">
+      <a class="cs-cta" href="https://soumildeopuria123.github.io/mini-arcade/" target="_blank" rel="noopener">Play Mini Arcade <span aria-hidden="true">↗</span></a>
+      <a class="cs-link" href="https://github.com/soumildeopuria123/mini-arcade" target="_blank" rel="noopener">mini-arcade on GitHub <span aria-hidden="true">↗</span></a>
+  </div>
+
+  <div class="cs-body">
+    <section>
+      <h2>The brief</h2>
+      <p>Most side-project game collections are a list of links and a lot of half-finished screens. I wanted the opposite: a place where someone lands, finds a game in two seconds, plays a full round on a phone and comes back later to a saved best score.</p>
+      <p>The constraints were part of the design: a static site that hosts for free on GitHub Pages, runs offline after the first visit and never asks for an account.</p>
+    </section>
+
+    <section>
+      <h2>One shell, thirty-four small games</h2>
+      <p>The hub (<code>index.html</code>) is a single catalog-driven page: search, category filters, recently played and a featured-game spotlight all read from one manifest. Picking a game opens <code>app.html?g=&lt;id&gt;</code>, which loads the shared shell and then just one game file.</p>
+      <ul class="ticks">
+        <li><strong>Shared shell</strong> — <code>games/_shell.js</code> gives every game the same helpers: animation frames and timers that are cleaned up on restart, theme-aware canvas palettes, sound cues and <code>record()</code> for best scores.</li>
+        <li><strong>One file per game</strong> — each game registers itself with <code>GAMESH.define()</code>, builds its own board and owns its rules; nothing leaks when you press Restart.</li>
+        <li><strong>Scores stay local</strong> — best results are stored under <code>arcade-best-&lt;id&gt;</code> in localStorage and surface as badges on the hub cards.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>A design system, not a theme</h2>
+      <p>The look is warm ink and cream paper with a single vermilion accent and a serif italic display word. Tokens define the full light and dark palettes, spacing, radii and category hues, so the hub and all 34 game screens stay consistent.</p>
+      <p>Cards carry index numbers, a category dot and a circular play arrow; the hero spotlight remembers your last game; game pages frame the board in a stage tinted by its category. Focus rings, 44px touch targets, keyboard controls and a reduced-motion mode are built in rather than bolted on.</p>
+    </section>
+
+    <section>
+      <h2>Playable, not just pretty</h2>
+      <p>Classic (Tic Tac Toe, Rock Paper Scissors, Connect Four, Guess the Number, Nim, Dots and Boxes) and Cards (Memory Match, Higher or Lower, Blackjack, War, Snap) pair you against a CPU that actually plays back. Arcade games run on canvas with theme-aware palettes, from Snake and Breakout to Space Invaders and Tower Stack. Puzzle adds 2048, Minesweeper, Maze Escape, Lights Out, Sliding Puzzle and Mini Sudoku; Reflex covers Reaction Time, Whack-a-Mole, Speed Clicker, Odd One Out, Color Match and Aim Trainer; Words holds Wordle, Hangman, Typing Speed, Word Scramble and Alphabet Rush.</p>
+      <p>A service worker caches the core files and serves fresh copies when online, so the arcade keeps working with no connection. Press <code>/</code> on the hub to search and <code>R</code> on any game page to restart.</p>
+    </section>
+
+    <section>
+      <h2>Where to look in the code</h2>
+      <ul class="cs-files">
+        <li><code>index.html</code> — hub with search, filters, recently played and spotlight.</li>
+        <li><code>app.html</code> — game host page: stage, best badge, restart.</li>
+        <li><code>styles.css</code> — design tokens, light and dark themes, per-game styles.</li>
+        <li><code>games/_shell.js</code> — shared timing, input, palette and score helpers.</li>
+        <li><code>games/manifest.js</code> — titles, descriptions, categories and glyphs for all 34 games.</li>
+        <li><code>games/&lt;id&gt;.js</code> — one self-contained game per file.</li>
+        <li><code>sw.js</code> — offline cache (network first, cache fallback).</li>
+      </ul>
+    </section>
+  </div>
+
+  <div class="cs-tags">
+    <span>HTML</span><span>CSS</span><span>JavaScript</span><span>Canvas</span><span>Service Worker</span><span>localStorage</span><span>GitHub Pages</span>
+  </div>
+</main>
+
+<footer class="cs-foot">
+  <p>Written by Soumil Deopuria — every claim here is checkable in the repository.</p>
+  <nav aria-label="Case study links">
+    <a href="../index.html#projects">All projects</a>
+    <a href="https://tinyurl.com/soumildev">Portfolio</a>
+    <a href="https://github.com/soumildeopuria123">GitHub</a>
+    <a href="mailto:soumil.deopuria@gmail.com">Email</a>
+  </nav>
+</footer>
+<script>
+  (function () {
+    var b = document.getElementById("csTheme");
+    var root = document.documentElement;
+    function sync() { b.setAttribute("aria-pressed", root.dataset.theme === "dark" ? "true" : "false"); }
+    b.addEventListener("click", function () {
+      var next = root.dataset.theme === "dark" ? "light" : "dark";
+      root.dataset.theme = next;
+      try { localStorage.setItem("sd-theme", next); } catch (e) {}
+      sync();
+    });
+    sync();
+  })();
+</script>
+</body>
+</html>
