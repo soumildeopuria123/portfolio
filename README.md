@@ -4,7 +4,6 @@ Source for my personal portfolio site: AI/ML engineer, selected projects, certif
 
 **Live:** https://tinyurl.com/soumildev
 
-(Alias: https://tinyurl.com/soumil-portfolio — direct URL: https://site-55bf5fd170cb49d5af826c39b27e04ae.freebuff.page)
 
 ## Files
 
